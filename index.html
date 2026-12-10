@@ -1,0 +1,736 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WaterTank IoT Monitoring</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+/* LOGIN */
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #0f172a, #0369a1);
+}
+
+.login-card {
+    background: white;
+    padding: 35px;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 18px;
+    box-shadow: 0 15px 40px #0003;
+}
+
+.logo {
+    text-align: center;
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.login-card h2 {
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.login-card p {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.input-group {
+    margin-bottom: 18px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    outline: none;
+}
+
+.input-group input:focus {
+    border-color: #0284c7;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 9px;
+    padding: 13px;
+    font-weight: bold;
+}
+
+.login-btn {
+    width: 100%;
+    color: white;
+    background: #0284c7;
+}
+
+.login-btn:hover {
+    background: #0369a1;
+}
+
+.login-note {
+    margin-top: 18px;
+    font-size: 11px;
+    color: #64748b;
+    text-align: center;
+}
+
+/* DASHBOARD */
+
+.dashboard {
+    display: none;
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: fixed;
+    width: 230px;
+    height: 100vh;
+    background: #0f172a;
+    color: white;
+    padding: 25px 18px;
+}
+
+.sidebar h2 {
+    font-size: 19px;
+    margin-bottom: 40px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 13px;
+    color: #cbd5e1;
+    text-decoration: none;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.sidebar a.active {
+    background: #0284c7;
+    color: white;
+}
+
+.main-content {
+    margin-left: 230px;
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.topbar p {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.logout-btn {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* STATUS */
+
+.connection {
+    background: #dcfce7;
+    color: #15803d;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 22px;
+    display: inline-block;
+}
+
+.demo-label {
+    color: #92400e;
+    background: #fef3c7;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-left: 8px;
+}
+
+/* CARDS */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.card p {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.card h2 {
+    font-size: 27px;
+    margin-top: 13px;
+}
+
+.card small {
+    color: #94a3b8;
+}
+
+/* TANK */
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 20px;
+}
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.panel h3 {
+    margin-bottom: 20px;
+}
+
+.tank-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.tank {
+    width: 165px;
+    height: 290px;
+    border: 5px solid #64748b;
+    border-radius: 18px 18px 25px 25px;
+    overflow: hidden;
+    background: #e2e8f0;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+}
+
+.water {
+    width: 100%;
+    height: 75%;
+    background: linear-gradient(180deg, #38bdf8, #0284c7);
+    transition: height 1s ease;
+    position: relative;
+}
+
+.water::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 0;
+    width: 200%;
+    height: 15px;
+    background: #7dd3fc;
+    border-radius: 50%;
+    animation: wave 3s linear infinite;
+}
+
+@keyframes wave {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
+}
+
+.tank-percent {
+    margin-top: 15px;
+    font-size: 28px;
+    font-weight: bold;
+    color: #0284c7;
+}
+
+.water-status {
+    margin-top: 10px;
+    padding: 8px 18px;
+    border-radius: 20px;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* SENSOR INFO */
+
+.sensor-info {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+.sensor-info span:last-child {
+    font-weight: bold;
+}
+
+.simulate-btn {
+    width: 100%;
+    margin-top: 22px;
+    background: #0284c7;
+    color: white;
+}
+
+.simulate-btn:hover {
+    background: #0369a1;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 35px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 900px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+
+    .sidebar h2 {
+        margin-bottom: 15px;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 500px) {
+    .main-content {
+        padding: 18px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .card h2 {
+        font-size: 21px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+
+<div class="login-page" id="loginPage">
+
+    <div class="login-card">
+
+        <div class="logo">💧</div>
+
+        <h2>WaterTank IoT</h2>
+
+        <p>Smart Water Tank Monitoring System</p>
+
+        <form id="loginForm">
+
+            <div class="input-group">
+                <label>Adafruit IO Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Masukkan username"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label>Adafruit IO Key</label>
+                <input
+                    type="password"
+                    id="aioKey"
+                    placeholder="Masukkan AIO Key"
+                    required
+                >
+            </div>
+
+            <button class="login-btn" type="submit">
+                Login Dashboard
+            </button>
+
+        </form>
+
+        <div class="login-note">
+            Prototype simulasi monitoring tangki air.
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- DASHBOARD -->
+
+<div class="dashboard" id="dashboard">
+
+    <aside class="sidebar">
+
+        <h2>💧 WaterTank IoT</h2>
+
+        <a href="#" class="active">Dashboard</a>
+        <a href="#monitoring">Monitoring</a>
+        <a href="#sensor">Data Sensor</a>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div>
+                <h1>Dashboard Monitoring</h1>
+                <p>Selamat datang, <b id="userDisplay"></b></p>
+            </div>
+
+            <button class="logout-btn" onclick="logout()">
+                Logout
+            </button>
+
+        </div>
+
+        <div>
+            <span class="connection">
+                ● Mode Simulasi
+            </span>
+
+            <span class="demo-label">
+                DEMO DATA
+            </span>
+        </div>
+
+
+        <!-- SENSOR CARDS -->
+
+        <section class="cards" id="monitoring">
+
+            <div class="card">
+                <p>💧 Ketinggian Air</p>
+                <h2 id="levelCard">75%</h2>
+                <small>Persentase tangki</small>
+            </div>
+
+            <div class="card">
+                <p>📏 Jarak Sensor</p>
+                <h2 id="distanceCard">10 cm</h2>
+                <small>HC-SR04</small>
+            </div>
+
+            <div class="card">
+                <p>🌡️ Suhu</p>
+                <h2 id="temperatureCard">29°C</h2>
+                <small>DHT22</small>
+            </div>
+
+            <div class="card">
+                <p>💨 Kelembapan</p>
+                <h2 id="humidityCard">65%</h2>
+                <small>DHT22</small>
+            </div>
+
+        </section>
+
+
+        <!-- TANK VISUALIZATION -->
+
+        <section class="content-grid">
+
+            <div class="panel">
+
+                <h3>Visualisasi Tangki Air</h3>
+
+                <div class="tank-container">
+
+                    <div class="tank">
+
+                        <div class="water" id="water"></div>
+
+                    </div>
+
+                    <div class="tank-percent" id="tankPercent">
+                        75%
+                    </div>
+
+                    <div class="water-status" id="waterStatus">
+                        PENUH
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SENSOR DETAIL -->
+
+            <div class="panel" id="sensor">
+
+                <h3>Informasi Sensor</h3>
+
+                <div class="sensor-info">
+                    <span>Jarak Air</span>
+                    <span id="distanceDetail">10 cm</span>
+                </div>
+
+                <div class="sensor-info">
+                    <span>Persentase Air</span>
+                    <span id="levelDetail">75%</span>
+                </div>
+
+                <div class="sensor-info">
+                    <span>Suhu</span>
+                    <span id="temperatureDetail">29°C</span>
+                </div>
+
+                <div class="sensor-info">
+                    <span>Kelembapan</span>
+                    <span id="humidityDetail">65%</span>
+                </div>
+
+                <div class="sensor-info">
+                    <span>Status Tangki</span>
+                    <span id="statusDetail">PENUH</span>
+                </div>
+
+                <button class="simulate-btn" onclick="simulate()">
+                    Simulasikan Perubahan Air
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <div class="footer">
+            WaterTank IoT Monitoring System © 2026
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+// =================================
+// LOGIN
+// =================================
+
+document.getElementById("loginForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const username =
+        document.getElementById("username").value.trim();
+
+    const aioKey =
+        document.getElementById("aioKey").value.trim();
+
+    if (!username || !aioKey) {
+        alert("Username dan AIO Key harus diisi!");
+        return;
+    }
+
+    // Prototype: tidak mengirim atau menyimpan AIO Key.
+    document.getElementById("userDisplay").textContent = username;
+
+    document.getElementById("aioKey").value = "";
+
+    document.getElementById("loginPage").style.display = "none";
+
+    document.getElementById("dashboard").style.display = "block";
+
+});
+
+
+// =================================
+// LOGOUT
+// =================================
+
+function logout() {
+
+    document.getElementById("dashboard").style.display = "none";
+
+    document.getElementById("loginPage").style.display = "flex";
+
+    document.getElementById("username").value = "";
+
+    document.getElementById("aioKey").value = "";
+
+}
+
+
+// =================================
+// STATUS AIR
+// =================================
+
+function getStatus(level) {
+
+    if (level <= 10) return "KOSONG";
+
+    if (level <= 30) return "RENDAH";
+
+    if (level <= 70) return "SEDANG";
+
+    return "PENUH";
+
+}
+
+
+// =================================
+// UPDATE DASHBOARD
+// =================================
+
+function updateDashboard(level, temperature, humidity) {
+
+    // Kalibrasi jarak tangki
+    const jarakKosong = 34.45;
+    const jarakPenuh = 2;
+
+    const distance =
+        jarakKosong -
+        (level / 100) * (jarakKosong - jarakPenuh);
+
+    const status = getStatus(level);
+
+    // Update cards
+    document.getElementById("levelCard").textContent =
+        level.toFixed(1) + "%";
+
+    document.getElementById("distanceCard").textContent =
+        distance.toFixed(2) + " cm";
+
+    document.getElementById("temperatureCard").textContent =
+        temperature.toFixed(1) + "°C";
+
+    document.getElementById("humidityCard").textContent =
+        humidity.toFixed(1) + "%";
+
+    // Update tank
+    document.getElementById("water").style.height =
+        level + "%";
+
+    document.getElementById("tankPercent").textContent =
+        level.toFixed(1) + "%";
+
+    document.getElementById("waterStatus").textContent =
+        status;
+
+    // Update detail
+    document.getElementById("distanceDetail").textContent =
+        distance.toFixed(2) + " cm";
+
+    document.getElementById("levelDetail").textContent =
+        level.toFixed(1) + "%";
+
+    document.getElementById("temperatureDetail").textContent =
+        temperature.toFixed(1) + "°C";
+
+    document.getElementById("humidityDetail").textContent =
+        humidity.toFixed(1) + "%";
+
+    document.getElementById("statusDetail").textContent =
+        status;
+
+}
+
+
+// =================================
+// SIMULASI SENSOR
+// =================================
+
+let currentLevel = 75;
+
+function simulate() {
+
+    currentLevel = Math.random() * 100;
+
+    const temperature = 25 + Math.random() * 10;
+
+    const humidity = 50 + Math.random() * 40;
+
+    updateDashboard(
+        currentLevel,
+        temperature,
+        humidity
+    );
+
+}
+
+
+// Data awal simulasi
+updateDashboard(75, 29, 65);
+
+</script>
+
+</body>
+</html>
